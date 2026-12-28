@@ -2,7 +2,7 @@
 
 PBPP is an experimental PixInsight script for preparing linear images for differential photometry. It registers each group against a reference from that group, integrates the frames and writes single-image FITS files in native Float32, unsigned UInt16 or experimental Float32 ADU. It can also plate solve existing masters without repeating registration or integration.
 
-**Alpha 0.7.0** targets PixInsight 1.9.6 on Windows with PJSR V8 and ImageSolver 6.7.0. Validate timestamps, stellar fluxes and aperture coverage on your own data before using the results for scientific measurements.
+**Alpha 0.7.1** targets PixInsight 1.9.6 on Windows with PJSR V8 and ImageSolver 6.7.0. Validate timestamps, stellar fluxes and aperture coverage on your own data before using the results for scientific measurements.
 
 **Developed by [Mario Sandri](https://www.astronomiavallidelnoce.it)** · [Report an issue](https://github.com/marioastro/PixInsight-PhotometricBatchPreprocessing/issues)
 
@@ -16,7 +16,7 @@ PBPP is an experimental PixInsight script for preparing linear images for differ
 https://raw.githubusercontent.com/marioastro/PixInsight-PhotometricBatchPreprocessing/main/
 ```
 
-The update package targets PixInsight 1.9.6 on Windows. For manual installation, [download the runtime ZIP](PhotometricBatchPreprocessing-v0.7.0.zip). Keep the PBPP directory together. For feedback, include the PixInsight and PBPP versions and a minimal example. Remove personal paths, notification credentials and private data first.
+The update package targets PixInsight 1.9.6 on Windows. For manual installation, [download the runtime ZIP](PhotometricBatchPreprocessing-v0.7.1.zip). Keep the PBPP directory together. For feedback, include the PixInsight and PBPP versions and a minimal example. Remove personal paths, notification credentials and private data first.
 
 ## Convert solved masters
 
@@ -24,9 +24,13 @@ Choose **FITS Export / Conversion**, select the masters and a separate output fo
 
 ## Manual installation
 
-1. Extract the package. Keep all nine `.jsh` files next to `PhotometricBatchPreprocessing.js`. Preserve CRLF line endings on Windows.
+1. Extract the package. Keep all ten `.jsh` files next to `PhotometricBatchPreprocessing.js`. Preserve CRLF line endings on Windows.
 2. In PixInsight, choose **Script → Feature Scripts → Add** and select the PBPP folder. Launch **Utilities → PhotometricBatchPreprocessing**. Alternatively, open the main script in the JavaScript editor and press F9.
 3. For offline solving, configure the Gaia process with a compatible set of XPSD files. Blind solving also requires an astrometric index. The **Automatic (online allowed)** option permits online catalog searches using field coordinates.
+
+## Built-in help
+
+Click **Help** beside **Preview**. The guide opens at Quick start, Plate solving or FITS format depending on the selected mode. Use the topic list or Previous and Next. Search across all topics with words such as **gap**, **gain** or **WCS**. **Clear search** restores navigation. Hover over controls for tips. No internet connection is required.
 
 ## First run
 

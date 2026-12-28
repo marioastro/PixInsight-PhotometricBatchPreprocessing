@@ -1,6 +1,6 @@
 const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
 const ctx=vm.createContext({});
-for(const file of ["Metadata.jsh","Files.jsh","Calibration.jsh","Batch.jsh","FitsExport.jsh","Progress.jsh","Astrometry.jsh","Pipeline.jsh","Interface.jsh","PhotometricBatchPreprocessing.js","Synthetic.js"]) {
+for(const file of ["Metadata.jsh","Files.jsh","Calibration.jsh","Batch.jsh","FitsExport.jsh","Progress.jsh","Astrometry.jsh","Pipeline.jsh","Help.jsh","Interface.jsh","PhotometricBatchPreprocessing.js","Synthetic.js"]) {
    const raw=fs.readFileSync(__dirname+"/"+file,"utf8");
    assert.ok(!/(^|[^\r])\n/.test(raw),file+" requires CRLF on PixInsight for Windows");
    assert.doesNotMatch(raw,/\.(directory|fileNames?)\b/,file+" uses a deprecated picker property");
@@ -9,7 +9,7 @@ for(const file of ["Metadata.jsh","Files.jsh","Calibration.jsh","Batch.jsh","Fit
    for(const [,name] of raw.matchAll(/^#include "([^"]+)"/gm)) assert.ok(fs.existsSync(__dirname+"/"+name));
    const src=raw.replace(/^#.*$/gm,"");
    const script=new vm.Script(src,{filename:file});
-   if(file.endsWith(".jsh") && file!=="Interface.jsh") script.runInContext(ctx);
+   if(file.endsWith(".jsh") && file!=="Help.jsh" && file!=="Interface.jsh") script.runInContext(ctx);
 }
 const c={count:12,min:8,gap:30,span:180};
 const start=Date.UTC(2026,0,1,23,58);
@@ -63,10 +63,10 @@ console.log("OK - CFA planes, astrometric seeds, scale and middle reference");
 
 // Exercise dialog callbacks without opening OS pickers or modifying settings.
 {
-   const buttons=[];
+   const buttons=[],controls=[];
    class Control {
-      constructor(){this.text="";this.currentItem=0;}
-      add(){} addStretch(){} addItem(){} setMinWidth(){} setMinSize(){} adjustToContents(){}
+      constructor(){this.text="";this.currentItem=0;controls.push(this);}
+      execute(){this.opened=true;} add(){} addStretch(){} addItem(){} setMinWidth(){} setMinSize(){} adjustToContents(){}
    }
    let accept=true;
    class Picker {
@@ -76,15 +76,30 @@ console.log("OK - CFA planes, astrometric seeds, scale and middle reference");
       get filePath(){return "D:/masters/bias.xisf";}
    }
    let config;
-   Object.assign(ctx,{VERSION:"0.7.0",Dialog:Control,VerticalSizer:Control,HorizontalSizer:Control,
+   Object.assign(ctx,{VERSION:"0.7.1",Dialog:Control,VerticalSizer:Control,HorizontalSizer:Control,
       Label:Control,CheckBox:Control,ComboBox:Control,SpinBox:Control,TextBox:Control,
       Edit:Control,
       PushButton:class extends Control{constructor(){super();buttons.push(this);}},
       GetDirectoryDialog:Picker,OpenFileDialog:Picker,DataType:{String:1},
       Settings:{write(k,t,s){config=JSON.parse(s);}},
       File:{readTextFile(p){assert.equal(p,"D:/session/Reports/manifest.json");return JSON.stringify({version:"0.5.0",config});}}});
-   vm.runInContext(fs.readFileSync(__dirname+"/Interface.jsh","utf8")+"\nnew PBPPDialog();",ctx);
+   vm.runInContext(fs.readFileSync(__dirname+"/Help.jsh","utf8")+"\n"+fs.readFileSync(__dirname+"/Interface.jsh","utf8")+"\nnew PBPPDialog();",ctx);
    const click=label=>buttons.find(b=>b.text===label).onClick();
+   for(const b of buttons)assert.ok(b.toolTip,b.text);
+   const before=controls.length;
+   click("Help");
+   const [guide,layout,top,menu,search,caption,clear,body]=controls.slice(before);
+   assert.ok(guide.opened);
+   assert.match(body.text,/QUICK START/);
+   click("Next");assert.match(body.text,/FILES AND PROCESSING MODES/);
+   click("Previous");assert.equal(menu.currentItem,0);
+   search.onTextUpdated("PHOTBAND");assert.match(body.text,/TG/);assert.equal(menu.enabled,false);
+   click("Clear search");assert.equal(menu.enabled,true);assert.match(body.text,/QUICK START/);
+   console.log("OK - help dialog, tooltips, navigation and search");
+   const topics=ctx.pbppTopics();
+   topics.forEach(([name],i)=>assert.ok(ctx.pbppHelpText(topics,i,"").includes(name.toUpperCase())));
+   assert.match(ctx.pbppHelpText(topics,0,"MAX span"),/230 s/);
+   assert.match(ctx.pbppHelpText(topics,0,"xyz123"),/No matches/);
    click("Input folder…");click("Output folder…");click("Save");
    assert.equal(config.input,"D:/session");assert.equal(config.output,"D:/session");
    click("Select files…");click("Bias…");click("Save");
@@ -125,7 +140,7 @@ console.log("OK - CFA planes, astrometric seeds, scale and middle reference");
 }
 
 {
-   ctx.VERSION="0.7.0";
+   ctx.VERSION="0.7.1";
    const bytes=new Uint8Array(5760);
    const fields={BITPIX:-32,NAXIS:2,NAXIS1:3,NAXIS2:1,OBJECT:"Old",FILTER:"IRCUT",PBPPCHAN:"G",GAIN:80,CRPIX1:2};
    const header="SIMPLE  =                    T".padEnd(80)+Object.entries(fields).map(([k,v])=>ctx.fitsCard(k,v)).join("")+"END";

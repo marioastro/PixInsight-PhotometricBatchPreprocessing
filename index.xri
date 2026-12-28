@@ -5,8 +5,8 @@
     <p>https://www.astronomiavallidelnoce.it</p>
   </description>
   <platform os="all" arch="noarch" version="1.9.6:2.0.0">
-    <package fileName="PhotometricBatchPreprocessing-v0.7.0.zip" sha1="5425c902b8de31e48d15fde3d15af34b3cc1256c" type="script" releaseDate="20261228">
-      <title>PhotometricBatchPreprocessing 0.7.0 Alpha</title>
+    <package fileName="PhotometricBatchPreprocessing-v0.7.1.zip" sha1="bec0c4f99e7aa3a0718dedc39d643497975dfa34" type="script" releaseDate="20261228">
+      <title>PhotometricBatchPreprocessing 0.7.1 Alpha</title>
       <description>
         <p>Linear stacking, plate solving and FITS conversion for differential photometry. Tested on Windows with PixInsight 1.9.6. Experimental software.</p>
       </description>

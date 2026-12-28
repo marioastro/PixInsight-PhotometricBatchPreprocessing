@@ -7,8 +7,9 @@
 #include "Progress.jsh"
 #include "FitsExport.jsh"
 #include "Batch.jsh"
+#include "Help.jsh"
 #include "Interface.jsh"
-const VERSION="0.7.0";
+const VERSION="0.7.1";
 function testRun(root) {
    let dir=root+"/synthetic-"+Date.now();
    File.createDirectory(dir);

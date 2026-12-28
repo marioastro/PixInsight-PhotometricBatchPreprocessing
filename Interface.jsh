@@ -1,6 +1,7 @@
 class PBPPDialog extends Dialog {
    constructor() {
    super();
+   let tips=pbppTips();
    let d=this, selected=[], signature="";
    d.windowTitle="PBPP "+VERSION+"   |   PhotometricBatchPreprocessing";
    d.sizer=new VerticalSizer;
@@ -11,18 +12,18 @@ class PBPPDialog extends Dialog {
    }
    function label(r,s) { let l=new Label(d); l.text=s; r.add(l); }
    function button(r,s,fn) {
-      let b=new PushButton(d); b.text=s; b.onClick=fn; r.add(b); return b;
+      let b=new PushButton(d); b.text=s; b.toolTip=tips.get(s)||""; b.onClick=fn; r.add(b); return b;
    }
-   function box(r,s) { let b=new CheckBox(d); b.text=s; r.add(b); return b; }
+   function box(r,s) { let b=new CheckBox(d); b.text=s; b.toolTip=tips.get(s)||""; r.add(b); return b; }
    function choose(r,items) {
-      let b=new ComboBox(d); items.forEach(s=>b.addItem(s)); r.add(b); return b;
+      let b=new ComboBox(d); items.forEach(s=>b.addItem(s)); b.toolTip=tips.get(items[0])||""; r.add(b); return b;
    }
    function spin(r,s,value,min,max) {
-      label(r,s); let b=new SpinBox(d); b.minValue=min; b.maxValue=max; b.value=value; r.add(b); return b;
+      label(r,s); let b=new SpinBox(d); b.toolTip=tips.get(s); b.minValue=min; b.maxValue=max; b.value=value; r.add(b); return b;
    }
    function folder(title) {
       let r=row(), edit=new Edit(d);
-      r.add(edit,100);
+      edit.toolTip=tips.get(title);r.add(edit,100);
       button(r,title,()=>{
          let picker=new GetDirectoryDialog;
          if (picker.execute()) {
@@ -67,7 +68,7 @@ class PBPPDialog extends Dialog {
    let reject=box(r,"Sigma clip (test)");
    let quality=box(r,"PSF");
    function field(r,title,n) {
-      label(r,title); let e=new Edit(d); e.setMinWidth(n); r.add(e,10);return e;
+      label(r,title); let e=new Edit(d); e.toolTip=tips.get(title);e.setMinWidth(n); r.add(e,10);return e;
    }
    r=row();
    let ra=field(r,"RA °",65),dec=field(r,"Dec °",65),scale=field(r,"Scale ″/px",60);
@@ -75,6 +76,7 @@ class PBPPDialog extends Dialog {
    let cal={};
    function master(kind,title) {
       let e=new Edit(d); e.readOnly=true;
+      e.toolTip=tips.get(title);
       button(r,title,()=>{
          let picker=new OpenFileDialog;
          if(picker.execute()) e.text=picker.filePath;
@@ -92,7 +94,7 @@ class PBPPDialog extends Dialog {
          try {
             let folder=p.directoryPath.replace(/\\/g,"/");
             let old=JSON.parse(File.readTextFile(folder+"/Reports/manifest.json"));
-            check([VERSION,"0.6.0","0.5.1",PROCESSING_VERSION].includes(old.version),"Resume requires the same processing version. For 0.1.1, select Existing masters and open the Unsolved folder.");
+            check([VERSION,"0.7.0","0.6.0","0.5.1",PROCESSING_VERSION].includes(old.version),"Resume requires the same processing version. For 0.1.1, select Existing masters and open the Unsolved folder.");
             apply(old.config); resume.text=folder;
          }catch(e){new MessageBox(String(e),"PBPP").execute();}
       }
@@ -144,6 +146,9 @@ class PBPPDialog extends Dialog {
       if(p.execute()) scriptPath.text=p.filePath;
    });
    let consent=box(row(),"I confirm linear data, calibration status, CFA orientation and, for lights, DATE-OBS as the UTC start time.");
+   resume.toolTip=tips.get("Resume from…");scriptPath.toolTip=tips.get("Event script…");
+   ch.toolTip+=" "+tips.get("CFA R, CFA G1, CFA G2, CFA B");
+   mode.toolTip+=" "+tips.get("Existing masters")+" "+tips.get("FITS Export / Conversion");
    let summary=new Label(d);summary.text="Select input and output folders, then click Preview.";d.sizer.add(summary);
    let preview=new TextBox(d);
    preview.readOnly=true;preview.setMinSize(800,145);d.sizer.add(preview,100);
@@ -180,6 +185,7 @@ class PBPPDialog extends Dialog {
       for(let x of [count,min,seconds,gap,span,partial,color,ref,reject,interp])x.enabled=i===0;
       for(let x of [solve,ch,catalog,ra,dec,scale,preserve,quality])x.enabled=i!==2;
       ideal.enabled=i===2;
+      consent.toolTip=tips.get(i===2?"I verified the input scale":"I confirm linear data");
       consent.text=i===2?"I verified the input scale and metadata. Preserve geometry and skip processing and plate solving.":"I confirm linear data, calibration status, CFA orientation and, for lights, DATE-OBS as the UTC start time.";
       signature="";
    }
@@ -227,6 +233,7 @@ class PBPPDialog extends Dialog {
       if(ready.length) signature=JSON.stringify(c);
    }
    r=row();
+   button(r,"Help",()=>new PBPPHelpDialog(mode.currentItem===2?7:mode.currentItem===1?4:0).execute());
    button(r,"Preview",()=>{try{prepare();}catch(e){summary.text="Preview failed";preview.text=String(e);}});
    r.addStretch();
    button(r,"Run",()=>{

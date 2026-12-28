@@ -35,3 +35,7 @@ Test multi-image XISF files with reordered rejection maps, a unique MasterLight 
 Run node tests.cjs for synthetic big-endian endpoints, midpoint rounding, ADU round trip, scale, provenance, band, gain and invalid sample tests. In PixInsight run Synthetic.js, then select three solved green normalized masters in conversion mode. Run three separate exports with the same verified scale and different sample formats. Follow PHORANSO.md. Compare raw arrays with the formulas there and verify original files remain unchanged. Test a missing WCS, malformed header, mask and mixed folder. Review exclusions, error rows and partial files.
 
 In Phoranso use separate sessions per format and identical stars and settings. Compare sky, flux, SNR, peak, instrumental and differential magnitude, uncertainty, report band and measurement JD. Compare the RMS of check minus reference around its mean on identical accepted epochs across the session. Record rejected epochs and reasons. Repeat with independent software before claiming interoperability.
+
+## Offline help
+
+Open Help from all three processing modes. Check the starting topic, search for Max span, clear the search and navigate with Previous and Next. Close the guide after Preview and verify the selection and plan remain unchanged. Hover over the confirmation box in stacking and conversion modes.

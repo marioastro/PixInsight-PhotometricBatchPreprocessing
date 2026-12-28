@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.1 Alpha · 2026-12-28
+
+- Added searchable offline Help with eleven topics, mode-specific opening pages and tooltips.
+- Kept 0.7.0 run manifests compatible. Processing algorithms are unchanged.
+
 ## 0.7.0 Alpha · 2026-12-17
 
 - Added standalone FITS conversion, UInt16 and experimental Float32 ADU export, with byte readback and WCS checks.

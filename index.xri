@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xri version="1.0" xmlns="http://www.pixinsight.com/xri">
+  <description>
+    <p>PhotometricBatchPreprocessing by Mario Sandri</p>
+    <p>https://www.astronomiavallidelnoce.it</p>
+  </description>
+  <platform os="all" arch="noarch" version="1.9.6:2.0.0">
+    <package fileName="PhotometricBatchPreprocessing-v0.7.0.zip" sha1="5425c902b8de31e48d15fde3d15af34b3cc1256c" type="script" releaseDate="20261228">
+      <title>PhotometricBatchPreprocessing 0.7.0 Alpha</title>
+      <description>
+        <p>Linear stacking, plate solving and FITS conversion for differential photometry. Tested on Windows with PixInsight 1.9.6. Experimental software.</p>
+      </description>
+    </package>
+  </platform>
+</xri>

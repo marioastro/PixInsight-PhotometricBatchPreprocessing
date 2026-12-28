@@ -1,0 +1,1 @@
+Linear stacking, astrometric solving and FITS conversion for differential photometry in PixInsight. Developed by Mario Sandri.
